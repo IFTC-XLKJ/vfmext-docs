@@ -1,30 +1,40 @@
-/**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
- */
-
-/* You can override the default Infima variables here. */
+/* ===== 亮色模式 ===== */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+  /* 主色阶：浅天蓝 */
+  --ifm-color-primary: #38bdf8;          /* 主色 */
+  --ifm-color-primary-dark: #0ea5e9;     /* 深一档 */
+  --ifm-color-primary-darker: #0284c7;   /* 更深 */
+  --ifm-color-primary-darkest: #0369a1;  /* 最深 */
+  --ifm-color-primary-light: #7dd3fc;    /* 浅一档 */
+  --ifm-color-primary-lighter: #bae6fd;  /* 更浅 */
+  --ifm-color-primary-lightest: #e0f2fe; /* 最浅 */
+
+  /* 代码块字号微调 */
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(56, 189, 248, 0.15);
+
+  /* 导航栏与侧边栏跟随主色 */
+  --ifm-navbar-link-hover-color: var(--ifm-color-primary-dark);
+  --ifm-menu-color-active: var(--ifm-color-primary-dark);
+  --ifm-link-color: var(--ifm-color-primary-dark);
+  --ifm-link-hover-color: var(--ifm-color-primary-darker);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
+/* ===== 暗色模式 ===== */
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  /* 暗色下用更亮的天蓝，保证对比度 */
+  --ifm-color-primary: #7dd3fc;
+  --ifm-color-primary-dark: #38bdf8;
+  --ifm-color-primary-darker: #0ea5e9;
+  --ifm-color-primary-darkest: #0284c7;
+  --ifm-color-primary-light: #bae6fd;
+  --ifm-color-primary-lighter: #e0f2fe;
+  --ifm-color-primary-lightest: #f0f9ff;
+
+  --docusaurus-highlighted-code-line-bg: rgba(125, 211, 252, 0.2);
+
+  --ifm-navbar-link-hover-color: var(--ifm-color-primary);
+  --ifm-menu-color-active: var(--ifm-color-primary);
+  --ifm-link-color: var(--ifm-color-primary);
+  --ifm-link-hover-color: var(--ifm-color-primary-light);
 }
