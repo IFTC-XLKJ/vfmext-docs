@@ -2,7 +2,8 @@
 sidebar_position: 1
 ---
 
-目录结构：
+## 目录结构：
+
 ```filetree
 扩展目录
 ├── src # 扩展源代码
@@ -10,4 +11,30 @@ sidebar_position: 1
 ├── static # 扩展静态资源
 ├── README.md # 扩展说明文件
 └── manifest.json # 扩展清单文件
+```
+
+`manifest.json` 文件是扩展的核心配置文件，包含了扩展的基本信息和功能配置。
+
+`src/main.js` 文件是扩展的入口文件，包含了扩展的主要逻辑和功能实现。
+
+`static` 目录用于存放扩展所需的静态资源文件。
+
+## `manifest.json` 文件结构
+
+```json
+{
+  "name": "扩展名称",
+  "version": "扩展版本号",
+  "description": "扩展描述信息",
+  "author": "扩展作者信息",
+  "main": "src/main.js",
+  "static": "static",
+  "permissions": ["权限列表"],
+  "content_scripts": [
+    {
+      "matches": ["匹配的URL"],
+      "js": ["src/main.js"]
+    }
+  ]
+}
 ```
