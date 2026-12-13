@@ -8,6 +8,10 @@ sidebar_position: 1
 扩展目录
 ├── src # 扩展源代码
 │   ├── main.js # 扩展入口文件
+├── ui # 扩展UI界面
+│   ├── example.json # 扩展UI示例文件
+├── lib # 扩展依赖库
+│   ├── dependency1.jar # 依赖库文件1
 ├── static # 扩展静态资源
 ├── README.md # 扩展说明文件
 └── manifest.json # 扩展清单文件
@@ -30,11 +34,42 @@ sidebar_position: 1
   "main": "src/main.js",
   "static": "static",
   "permissions": ["权限列表"],
-  "content_scripts": [
-    {
-      "matches": ["匹配的URL"],
-      "js": ["src/main.js"]
+  "lib": [
+    "依赖库列表",
+    "jar:lib/依赖库.jar",
+    "jar:https://example.com/依赖库.jar",
+    "js:https://example.com/依赖库.js"
+  ],
+  "settings": {
+    "setting1": {
+      "type": "string",
+      "default": "value1",
+      "description": "设置1的描述信息"
+    },
+    "setting2": {
+      "type": "switch",
+      "default": true,
+      "description": "设置2的描述信息"
+    },
+    "setting3": {
+      "type": "number",
+      "default": 10,
+      "description": "设置3的描述信息"
+    },
+    "setting4": {
+      "type": "select",
+      "single": true,
+      "default": "option1",
+      "options": ["option1", "option2", "option3"],
+      "description": "设置4的描述信息"
+    },
+    "setting5": {
+      "type": "button",
+      "label": "点击按钮",
+      "action": "function() { console.log('按钮被点击了'); }",
+      // "click": "functionName" // 也可以使用click属性指定点击事件的函数名,
+      "description": "设置5的描述信息"
     }
-  ]
+  }
 }
 ```
