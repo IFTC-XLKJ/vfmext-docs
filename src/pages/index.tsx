@@ -81,6 +81,7 @@ function QuickStart() {
             <CodeBlock language="json">
               {`{
   "name": "hello-vf",
+  "icon": "icon.png",
   "version": "1.0.0",
   "description": "我的第一个 VF 扩展",
   "author": "VF 开发者",
