@@ -29,22 +29,21 @@ function IconBase({children, ...props}: SVGProps<SVGSVGElement>) {
   );
 }
 
-function PlayIcon(props: SVGProps<SVGSVGElement>) {
+function FolderIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <IconBase {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none" />
+      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
     </IconBase>
   );
 }
 
-function GridIcon(props: SVGProps<SVGSVGElement>) {
+function PackageIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <IconBase {...props}>
-      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      <line x1="16.5" y1="9.4" x2="7.5" y2="4.21" />
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+      <line x1="12" y1="22.08" x2="12" y2="12" />
     </IconBase>
   );
 }
@@ -68,29 +67,29 @@ function BookIcon(props: SVGProps<SVGSVGElement>) {
 
 const FeatureList: FeatureItem[] = [
   {
-    title: '五分钟上手',
-    icon: <PlayIcon />,
+    title: '面向文件与目录',
+    icon: <FolderIcon />,
     description: (
       <>
-        脚手架一键生成项目骨架，内置目录规范与最佳实践，让你专注于扩展逻辑本身。
+        一切围绕文件展开：列表、选择、预览、批量操作与右键菜单，都能成为扩展的用武之地。
       </>
     ),
   },
   {
-    title: '模块化扩展',
-    icon: <GridIcon />,
-    description: (
-      <>
-        以清单声明能力与权限，按需组合功能模块，多个扩展互不干扰、协同工作。
-      </>
-    ),
-  },
-  {
-    title: '热更新调试',
+    title: 'Rhino 1.9.3 运行时',
     icon: <ZapIcon />,
     description: (
       <>
-        保存即生效，配合控制台日志与开发者工具，改动所见即所得，排错快人一步。
+        扩展由 JavaScript 编写并在 Rhino 引擎中执行，无需重型工具链，贴近 Web 开发习惯。
+      </>
+    ),
+  },
+  {
+    title: '松耦合、可组合',
+    icon: <PackageIcon />,
+    description: (
+      <>
+        以声明式清单注册能力与权限，多个扩展按需启用、互不干扰，协同增强文件管理体验。
       </>
     ),
   },
@@ -99,7 +98,7 @@ const FeatureList: FeatureItem[] = [
     icon: <BookIcon />,
     description: (
       <>
-        从入门指南、API 参考到实战案例，覆盖扩展开发的每一个环节，随查随用。
+        从概念入门、API 参考到实战案例，覆盖扩展开发的每一个环节，随查随用。
       </>
     ),
   },
@@ -126,9 +125,9 @@ export default function HomepageFeatures(): ReactNode {
     <section className={styles.features}>
       <div className="container">
         <div className={styles.heading}>
-          <span className={styles.tag}>Why VFMExt</span>
-          <Heading as="h2">为什么选择 VF 扩展体系</Heading>
-          <p>为扩展开发者打磨的每一处细节，都为了让交付更快、体验更好。</p>
+          <span className={styles.tag}>Why Extend</span>
+          <Heading as="h2">扩展能为文件管理带来什么</Heading>
+          <p>不止于管理文件——扩展让 VF 管理器拥有更丰富的能力与交互。</p>
         </div>
         <div className="row">
           {FeatureList.map((props, idx) => (

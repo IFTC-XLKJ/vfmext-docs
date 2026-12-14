@@ -73,3 +73,40 @@ sidebar_position: 1
   }
 }
 ```
+
+## `main.js` 示例
+
+```javascript
+// 扩展入口文件示例
+console.log("扩展已加载");
+```
+
+## `example.json` 示例
+
+```json
+{
+  "type": "linear",
+  "id": "linear1",
+  "name": "线性布局示例",
+  "orientation": "vertical",
+  "width": "100%",
+  "height": "100%",
+  "gravity": ["center_horizontal", "center_vertical"],
+  "padding": 8,
+  "children": [
+    {
+      "type": "text",
+      "id": "text1",
+      "name": "文本示例",
+      "text": "这是一个文本示例"
+    },
+    {
+      "type": "button",
+      "id": "button1",
+      "name": "按钮示例",
+      "label": "点击我",
+      "action": "function() { console.log('按钮被点击了'); }"
+    }
+  ]
+}
+```

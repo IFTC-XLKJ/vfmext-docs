@@ -22,7 +22,7 @@ function HomepageHeader() {
           {siteConfig.title}
         </Heading>
         <p className={styles.heroSubtitle}>
-          为 VF 管理器构建、调试与发布扩展的一站式开发文档
+          为 VF 文件管理器编写扩展——运行于 Rhino 1.9.3，让文件管理体验更丰富、更顺手
         </p>
         <div className={styles.heroButtons}>
           <Link className={clsx('button', styles.btnPrimary)} to="/docs/intro">
@@ -40,18 +40,18 @@ function HomepageHeader() {
 const QuickStartSteps = [
   {
     step: '01',
-    title: '准备环境',
-    description: '安装 Node.js 20 或更高版本，并准备好顺手的代码编辑器。',
+    title: '了解扩展模型',
+    description: '扩展是一段运行在 Rhino 1.9.3 中的 JavaScript 程序，由 VF 管理器按需加载与调度。',
   },
   {
     step: '02',
-    title: '创建扩展',
-    description: '使用脚手架初始化项目，自动生成目录结构与清单配置。',
+    title: '声明并实现能力',
+    description: '以清单描述元信息与能力，用脚本响应文件事件、组织界面与交互行为。',
   },
   {
     step: '03',
-    title: '本地预览',
-    description: '启动开发服务器，修改即时生效，配合日志快速定位问题。',
+    title: '加载与调试',
+    description: '将扩展放入扩展目录并在 VF 管理器中启用，结合运行日志持续迭代。',
   },
 ];
 
@@ -77,13 +77,20 @@ function QuickStart() {
             ))}
           </ol>
           <div className={styles.codePanel}>
-            <CodeBlock language="bash">
-              {`# 创建扩展项目
-npx create-vfm-ext my-extension
-
-# 进入目录并启动开发服务器
-cd my-extension
-npm run dev`}
+            <CodeBlock language="js">
+              {`// hello-vf.js — 最小扩展示例
+module.exports = {
+  manifest: {
+    id: 'com.example.hello',
+    name: 'Hello VF',
+    version: '1.0.0',
+  },
+  activate(ctx) {
+    ctx.on('file:selected', (file) => {
+      console.log('已选中文件：' + file.name);
+    });
+  },
+};`}
             </CodeBlock>
           </div>
         </div>
@@ -96,8 +103,8 @@ function BottomCta() {
   return (
     <section className={styles.cta}>
       <div className="container">
-        <Heading as="h2">准备好构建你的第一个扩展了吗？</Heading>
-        <p>跟随快速开始指南，几分钟即可跑通从创建到发布的完整流程。</p>
+        <Heading as="h2">准备好为文件管理体验做点什么了吗？</Heading>
+        <p>从一个最小的扩展开始，跑通加载、调试到上线的完整流程。</p>
         <Link className="button button--primary button--lg" to="/docs/intro">
           立即开始 →
         </Link>
@@ -111,7 +118,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={siteConfig.title}
-      description="VF 管理器扩展开发文档：从入门到上线，一站式掌握扩展的构建、调试与发布。">
+      description="为 VF 文件管理器开发扩展：基于 Rhino 1.9.3 运行环境，一站式掌握扩展的构建、调试与发布。">
       <HomepageHeader />
       <main>
         <QuickStart />
