@@ -46,7 +46,7 @@ const QuickStartSteps = [
   {
     step: '02',
     title: '声明并实现能力',
-    description: '以清单描述元信息与能力，用脚本响应文件事件、组织界面与交互行为。',
+    description: '在 manifest.json 中声明基本信息、权限与设置项，于 src/main.js 编写逻辑，并用 ui/ 下的 JSON 描述界面。',
   },
   {
     step: '03',
@@ -77,20 +77,23 @@ function QuickStart() {
             ))}
           </ol>
           <div className={styles.codePanel}>
-            <CodeBlock language="js">
-              {`// hello-vf.js — 最小扩展示例
-module.exports = {
-  manifest: {
-    id: 'com.example.hello',
-    name: 'Hello VF',
-    version: '1.0.0',
-  },
-  activate(ctx) {
-    ctx.on('file:selected', (file) => {
-      console.log('已选中文件：' + file.name);
-    });
-  },
-};`}
+            <div className={styles.codePanelHeader}>manifest.json</div>
+            <CodeBlock language="json">
+              {`{
+  "name": "hello-vf",
+  "version": "1.0.0",
+  "description": "我的第一个 VF 扩展",
+  "author": "VF 开发者",
+  "main": "src/main.js",
+  "permissions": [],
+  "settings": {
+    "greeting": {
+      "type": "string",
+      "default": "你好，VF",
+      "description": "扩展启动时展示的问候语"
+    }
+  }
+}`}
             </CodeBlock>
           </div>
         </div>

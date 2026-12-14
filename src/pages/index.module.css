@@ -201,6 +201,16 @@
   box-shadow: 0 16px 40px rgba(3, 105, 161, 0.16);
 }
 
+.codePanelHeader {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-background-surface-color);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.85rem;
+  color: var(--ifm-font-color-secondary, inherit);
+  opacity: 0.85;
+}
+
 /* ===== 底部 CTA ===== */
 
 .cta {
