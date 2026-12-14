@@ -74,17 +74,39 @@ sidebar_position: 1
 }
 ```
 
-## `main.js` 示例
+## `src/main.js` 示例
 
 ```javascript
 // 扩展入口文件示例
 console.log("扩展已加载");
 
+onStart((ctx) => {
+  console.log("扩展已启动");
+  // 在这里编写扩展的启动逻辑
+});
+
+onStop((ctx) => {
+  console.log("扩展已停止");
+  // 在这里编写扩展的停止逻辑
+});
+
+onActivityChange((ctx) => {
+  console.log("活动已切换");
+  // 在这里编写活动切换的逻辑
+});
+
+// 获取扩展设置
+const setting1 = Settings.get("setting1");
+// 设置扩展设置
+Settings.set("setting1", "newValue");
+// 重置扩展设置为默认值
+Settings.reset("setting1");
+
 // 获取页面元素
 const pageElement = document.getElementById("page");
 ```
 
-## `example.json` 示例
+## `ui/example.json` 示例
 
 ```json
 {
