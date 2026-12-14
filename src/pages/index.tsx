@@ -85,7 +85,6 @@ function QuickStart() {
   "version": "1.0.0",
   "description": "我的第一个 VF 扩展",
   "author": "VF 开发者",
-  "debug": true,
   "main": "src/main.js",
   "permissions": [],
   "settings": {
