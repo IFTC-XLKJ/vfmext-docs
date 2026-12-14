@@ -28,6 +28,7 @@ sidebar_position: 1
 ```json
 {
   "name": "扩展名称",
+  "icon": "扩展图标路径",
   "version": "扩展版本号",
   "description": "扩展描述信息",
   "author": "扩展作者信息",
@@ -102,8 +103,17 @@ Settings.set("setting1", "newValue");
 // 重置扩展设置为默认值
 Settings.reset("setting1");
 
-// 获取页面元素
-const pageElement = document.getElementById("page");
+// 获取页面布局（根据布局ID）
+const pageLayout = findViewById("linear1"); // 返回对应的类，如：android.widget.LinearLayout
+// 新建一个布局
+const newLayout = new android.widget.LinearLayout(ctx);
+
+runOnUiThread(() => {
+  // UI相关操作需要在主线程中执行
+  pageLayout.addView(newLayout);
+});
+
+const ui = loadUI("example.json"); // 加载UI布局文件，返回对应的类，如：android.widget.LinearLayout
 ```
 
 ## `ui/example.json` 示例
