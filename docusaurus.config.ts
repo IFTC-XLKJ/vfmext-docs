@@ -7,7 +7,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 const config: Config = {
   title: 'VF管理器扩展开发',
   tagline: 'VF管理器扩展开发文档',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/VFManager-circle.png',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
