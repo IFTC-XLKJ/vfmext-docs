@@ -155,6 +155,18 @@ declare function readFile(path: string): string | null;
 declare function writeFile(path: string, text: string): boolean;
 
 /* ------------------------------------------------------------------ */
+/* Activity                                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 获取当前前台 Activity（androidx.activity.ComponentActivity 的宿主包装对象）。
+ * 应用退到后台等无前台 Activity 时返回 null。
+ * 可直接调用 ComponentActivity / Activity 的方法（如 getIntent()、finish()），
+ * 界面相关操作仍需经由 runOnUiThread 切到主线程。
+ */
+declare function getActivity(): any;
+
+/* ------------------------------------------------------------------ */
 /* UI 工具                                                             */
 /* ------------------------------------------------------------------ */
 
