@@ -1,0 +1,427 @@
+---
+sidebar_position: 3
+---
+
+```typescript
+/**
+ * VFManager 扩展运行时全局 API 类型声明
+ *
+ * 适用于扩展脚本（由 Rhino 引擎在共享作用域中直接求值，非 ES 模块环境）。
+ * 在扩展工程中将本文件加入 tsconfig 的 include/typeRoots 即可获得代码补全与类型检查。
+ *
+ * 运行时可用的全局成员：
+ * - 事件注册：onStart / onStop / onActivityChange
+ * - 日志输出：console.log / info / warn / error（转发到应用「扩展调试」页）
+ * - 设置读写：Settings.get / set / reset（对应 manifest.json 中声明的 settings）
+ * - UI 工具：runOnUiThread / findViewById / loadUI
+ */
+
+/* ------------------------------------------------------------------ */
+/* 事件                                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 生命周期事件回调参数。
+ */
+interface ExtContext {
+    /** 当前前台 Activity 的简单类名，如 "MainActivity"；无前台 Activity 时为空串 */
+    readonly activity: string;
+    /** 当前前台 Activity 的完整类名，如 "cn.iftc.vfmanager.MainActivity" */
+    readonly activityClass: string;
+    /** 宿主应用包名，固定为 "cn.iftc.vfmanager" */
+    readonly packageName: string;
+    /** 当前扩展的显示名（manifest.json 中的 name） */
+    readonly extension: string;
+}
+
+/** 事件回调：随事件触发被逐个调用，可抛出的异常会被记录到调试日志 */
+type ExtEventHandler = (ctx: ExtContext) => void;
+
+/**
+ * 注册「启动」回调。
+ * 应用启动、启用扩展并加载成功后触发；可多次调用以注册多个回调（按注册顺序执行）。
+ */
+declare function onStart(handler: ExtEventHandler): void;
+
+/**
+ * 注册「停止」回调。
+ * 应用退出（最后一个 Activity 销毁）或扩展被禁用/卸载时触发。
+ */
+declare function onStop(handler: ExtEventHandler): void;
+
+/**
+ * 注册「界面切换」回调。
+ * 每次 Activity 进入 resumed 状态（首次启动、返回、跳转等）都会触发。
+ */
+declare function onActivityChange(handler: ExtEventHandler): void;
+
+/* ------------------------------------------------------------------ */
+/* 日志                                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * console 由运行时注入（等价于浏览器 console 的四个级别方法）：
+ *   console.log/info/warn/error(...args)
+ * 参数会被逐个转为字符串后按空格连接输出。
+ * 注意：本文件不重复声明 console 全局变量，以免与 TypeScript 内置 lib 冲突；
+ * 若 IDE 未提示，确认 tsconfig 的 lib 包含 "dom" 或手动引用本文件。
+ */
+
+/* ------------------------------------------------------------------ */
+/* 设置                                                                */
+/* ------------------------------------------------------------------ */
+
+/** Settings.set 接受的值类型（对应 manifest.json 中 settings 的 type） */
+type VfmSettingValue = string | number | boolean;
+
+/**
+ * 扩展设置存取（全局对象，注意首字母大写）。
+ * 键名需与 manifest.json 的 settings 声明一致；
+ * 读取时若从未设置则回落到 manifest 中的 default，仍无则为 null。
+ */
+declare var Settings: {
+    /**
+     * 读取设置项。
+     * @param key manifest.json 中声明的设置键名
+     * @returns 按声明类型解析后的值；未声明或不可用时返回 null
+     */
+    get(key: string): VfmSettingValue | null;
+
+    /**
+     * 写入设置项（持久化保存，重启后仍在）。
+     * @param key manifest.json 中声明的设置键名
+     * @param value 值；switch 用 boolean，number 用数值，其余用字符串
+     */
+    set(key: string, value: VfmSettingValue): void;
+
+    /** 清除已设置的值，使其回落到 manifest 中的 default */
+    reset(key: string): void;
+};
+
+/* ------------------------------------------------------------------ */
+/* 权限                                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 权限管理（全局对象，注意首字母大写）。
+ * 扩展可在 manifest.json 的 permissions 中声明所需权限；
+ * 未声明的权限在运行时会被拒绝，且部分能力需用户在设置中启用后才可用。
+ */
+declare var Permissions: {
+    /**
+     * 判断某项权限当前是否已授予（含用户手动启用状态）。
+     * @param name 权限名，取值大小写不敏感
+     * @returns 已授予返回 true；未声明/未知/被禁用返回 false
+     */
+    has(name: string): boolean;
+
+    /**
+     * 列出本扩展声明并被授予的权限。
+     * @returns 标准权限名数组（如 ["INTERNET"]）
+     */
+    list(): string[];
+
+    /**
+     * 请求授予某项权限：弹系统对话框由用户选择允许或拒绝。
+     * 若该权限未在 manifest.json 声明、未被用户预先启用或请求失败，回调收到 false。
+     * @param name 权限名
+     * @param callback 结果回调，参数为是否授予
+     */
+    request(name: string, callback: (granted: boolean) => void): void;
+};
+
+/* ------------------------------------------------------------------ */
+/* 文件                                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 读取共享存储中的文本文件（受 READ_FILE 权限约束）。
+ *
+ * 仅允许读取 /storage/emulated/0、/sdcard、/mnt/sdcard 范围内且不在
+ * 应用私有目录下的路径；越界或无权限时返回 null（并记录警告日志）。
+ * @param path 绝对路径，或相对于当前扩展目录的相对路径
+ * @returns 文件文本内容；失败返回 null
+ */
+declare function readFile(path: string): string | null;
+
+/**
+ * 向共享存储写入文本文件（受 WRITE_FILE 权限约束）。
+ *
+ * 路径范围与 readFile 相同；父目录不存在时会自动创建。
+ * @param path 绝对路径，或相对于当前扩展目录的相对路径
+ * @param text 要写入的文本内容
+ * @returns 成功返回 true；无权限/越界/IO 失败返回 false
+ */
+declare function writeFile(path: string, text: string): boolean;
+
+/* ------------------------------------------------------------------ */
+/* UI 工具                                                             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Android Context 在脚本侧的包装对象（由运行时注入的全局变量 context）。
+ * Rhino 会把 Java 的方法名与 Bean 属性名（getXxx() 同时以 xxx 暴露，如
+ * context.getCacheDir() 与 context.cacheDir 等价）都挂到该对象上。
+ * 下面的成员清单来自真机 Object.keys(context) 的实际输出：除标注了类型的
+ * 常用成员外统一声明为 any，方法签名与返回值以 Android SDK 为准。
+ */
+interface VfmContext {
+    /* -------------------- 常用成员（带类型） -------------------- */
+
+    /** 应用包名 */
+    getPackageName(): string;
+    /** 应用资源管理器 */
+    getResources(): any;
+    /** 按名称获取系统服务（如 "layout_inflater"、"activity"） */
+    getSystemService(name: string): any;
+    /** 应用私有文件目录（返回值具有 getPath()/listFiles() 等 File 方法） */
+    getFilesDir(): any;
+    /** 应用缓存目录 */
+    getCacheDir(): any;
+
+    /* ----------- Object.keys(context) 实际暴露的成员（any） ----------- */
+    /* 说明：包含 java.lang.Object 的成员（toString/equals/hashCode/getClass/
+       wait/notify/notifyAll）与部分 @hide/内部成员（mLoadedApk 等），
+       它们随 ROM 不同可能缺失，建议仅用下面列出的公开 API。 */
+
+    canStartActivityForResult?: any;
+    bindIsolatedService?: any;
+    getObbDir?: any;
+    updateServiceGroup?: any;
+    deleteDatabase?: any;
+    deviceId?: any;
+    revokeSelfPermissionsOnKill?: any;
+    checkPermission?: any;
+    enforceUriPermission?: any;
+    mainLooper?: any;
+    databaseList?: any;
+    sendStickyOrderedBroadcastAsUser?: any;
+    getUpdateableFlags?: any;
+    fileList?: any;
+    getWallpaper?: any;
+    unregisterComponentCallbacks?: any;
+    getText?: any;
+    startIntentSender?: any;
+    getSystemServiceName?: any;
+    openOrCreateDatabase?: any;
+    getFileStreamPath?: any;
+    getWallpaperDesiredMinimumHeight?: any;
+    codeCacheDir?: any;
+    getAttributionSource?: any;
+    mLoadedApk?: any;
+    getPreloadsFileCache?: any;
+    removeStickyBroadcast?: any;
+    peekWallpaper?: any;
+    createConfigurationContext?: any;
+    startForegroundService?: any;
+    registerReceiverForAllUsers?: any;
+    startServiceAsUser?: any;
+    rebindService?: any;
+    attributionTag?: any;
+    getApplicationContext?: any;
+    sendStickyBroadcast?: any;
+    getNoBackupFilesDir?: any;
+    getSharedPreferences?: any;
+    packageCodePath?: any;
+    updateServiceBindings?: any;
+    featureId?: any;
+    startInstrumentation?: any;
+    getWallpaperDesiredMinimumWidth?: any;
+    createDeviceContext?: any;
+    sendStickyBroadcastAsUser?: any;
+    setWallpaper?: any;
+    onTrimMemory?: any;
+    themeResId?: any;
+    userId?: any;
+    getDeviceId?: any;
+    sendStickyOrderedBroadcast?: any;
+    startActivityForResult?: any;
+    deleteSharedPreferences?: any;
+    toString?: any;
+    baseContext?: any;
+    unregisterOnProvideAssistDataListener?: any;
+    createDisplayContext?: any;
+    getUserId?: any;
+    getDrawable?: any;
+    getExternalFilesDirs?: any;
+    createPackageContextAsUser?: any;
+    isCredentialProtectedStorage?: any;
+    dataDir?: any;
+    checkSelfPermission?: any;
+    openFileInput?: any;
+    externalCacheDirs?: any;
+    registerActivityLifecycleCallbacks?: any;
+    bindServiceAsUser?: any;
+    getExternalMediaDirs?: any;
+    filesDir?: any;
+    getExternalCacheDirs?: any;
+    packageManager?: any;
+    getCodeCacheDir?: any;
+    checkCallingUriPermissions?: any;
+    registerReceiverAsUser?: any;
+    startActivities?: any;
+    attributionSource?: any;
+    updateableFlags?: any;
+    revokeSelfPermissionOnKill?: any;
+    enforceCallingUriPermission?: any;
+    isUiContext?: any;
+    getObbDirs?: any;
+    checkCallingOrSelfUriPermission?: any;
+    onTerminate?: any;
+    notifyAll?: any;
+    getClassLoader?: any;
+    openFileOutput?: any;
+    createPackageContext?: any;
+    packageResourcePath?: any;
+    registerOnProvideAssistDataListener?: any;
+    startActivityAsUser?: any;
+    hashCode?: any;
+    createFeatureContext?: any;
+    getBasePackageName?: any;
+    getMainLooper?: any;
+    class?: any;
+    getDir?: any;
+    deleteFile?: any;
+    revokeUriPermission?: any;
+    getOpPackageName?: any;
+    noBackupFilesDir?: any;
+    uiContext?: any;
+    getString?: any;
+    basePackageName?: any;
+    getAttributionTag?: any;
+    registerDeviceIdChangeListener?: any;
+    restricted?: any;
+    checkCallingPermission?: any;
+    createContextForSplit?: any;
+    enforceCallingPermission?: any;
+    wallpaperDesiredMinimumHeight?: any;
+    enforceCallingOrSelfPermission?: any;
+    removeStickyBroadcastAsUser?: any;
+    getContentResolver?: any;
+    getPackageResourcePath?: any;
+    isDeviceProtectedStorage?: any;
+    getDatabasePath?: any;
+    enforceCallingOrSelfUriPermission?: any;
+    getTheme?: any;
+    createContextAsUser?: any;
+    unregisterActivityLifecycleCallbacks?: any;
+    checkCallingOrSelfPermission?: any;
+    params?: any;
+    wallpaperDesiredMinimumWidth?: any;
+    obtainStyledAttributes?: any;
+    applicationContext?: any;
+    setTheme?: any;
+    sendOrderedBroadcastAsUser?: any;
+    externalCacheDir?: any;
+    bindService?: any;
+    isRestricted?: any;
+    checkCallingUriPermission?: any;
+    wait?: any;
+    moveSharedPreferencesFrom?: any;
+    classLoader?: any;
+    getPackageCodePath?: any;
+    getMainExecutor?: any;
+    opPackageName?: any;
+    startActivity?: any;
+    notify?: any;
+    createCredentialProtectedStorageContext?: any;
+    theme?: any;
+    grantUriPermission?: any;
+    externalMediaDirs?: any;
+    getAssets?: any;
+    getSharedPreferencesPath?: any;
+    deviceProtectedStorage?: any;
+    getExternalFilesDir?: any;
+    display?: any;
+    equals?: any;
+    createAttributionContext?: any;
+    createDeviceProtectedStorageContext?: any;
+    registerComponentCallbacks?: any;
+    checkUriPermissions?: any;
+    getClass?: any;
+    sendOrderedBroadcast?: any;
+    obbDirs?: any;
+    cacheDir?: any;
+    contentResolver?: any;
+    sendBroadcastMultiplePermissions?: any;
+    sendBroadcastAsUser?: any;
+    getExternalCacheDir?: any;
+    getSharedPrefsFile?: any;
+    createContext?: any;
+    onLowMemory?: any;
+    assets?: any;
+    createApplicationContext?: any;
+    checkCallingOrSelfUriPermissions?: any;
+    getDataDir?: any;
+    moveDatabaseFrom?: any;
+    getFeatureId?: any;
+    createWindowContext?: any;
+    startService?: any;
+    getColorStateList?: any;
+    registerReceiver?: any;
+    getThemeResId?: any;
+    preloadsFileCache?: any;
+    getPackageManager?: any;
+    onConfigurationChanged?: any;
+    applicationInfo?: any;
+    getParams?: any;
+    sendBroadcast?: any;
+    unbindService?: any;
+    credentialProtectedStorage?: any;
+    getBaseContext?: any;
+    enforcePermission?: any;
+    checkUriPermission?: any;
+    packageName?: any;
+    mainExecutor?: any;
+    onCreate?: any;
+    obbDir?: any;
+    clearWallpaper?: any;
+    wallpaper?: any;
+    getColor?: any;
+    resources?: any;
+    getApplicationInfo?: any;
+    unregisterDeviceIdChangeListener?: any;
+    sendBroadcastWithMultiplePermissions?: any;
+    startForegroundServiceAsUser?: any;
+    checkContentUriPermissionFull?: any;
+    unregisterReceiver?: any;
+    stopService?: any;
+    getDisplay?: any;
+
+    /** 允许调用上面未列出的其他原生方法（返回值与行为以 Android SDK 为准） */
+    [method: string]: any;
+}
+
+/** 宿主应用的 Application Context */
+declare var context: VfmContext;
+
+/**
+ * Android View 在脚本侧的包装对象（org.mozilla.javascript.Wrapper 暴露的原生视图）。
+ * 可直接使用原生 View 的方法/属性，建议按实际类型断言后使用。
+ */
+type VfmView = any;
+
+/**
+ * 在主线程执行脚本回调。
+ * 所有涉及界面（View）的操作都必须经由本函数切到主线程执行。
+ * 需要 UI_UPDATE 权限；未授予时调用会报错并忽略本次回调。
+ * @param callback 无参回调；执行异常会被记录到调试日志
+ */
+declare function runOnUiThread(callback: () => void): void;
+
+/**
+ * 按 Android 资源 id 名称查找当前前台 Activity 中的视图。
+ * 需要 UI_READ 权限；未授予时返回 null（并记录警告日志）。
+ * @param id 资源 id 名（不含 "R.id." 前缀，如 "btn_ok"）
+ * @returns 找到的视图包装对象；不存在、非本应用资源或无权限时返回 null
+ */
+declare function findViewById<T extends VfmView = VfmView>(id: string): T | null;
+
+/**
+ * 加载扩展 ui/ 目录下的界面描述文件并解析为脚本对象。
+ * 需要 UI_READ 权限；未授予时返回 null（并记录警告日志）。
+ * @param name 文件名；可带或不带 ".json" 后缀
+ * @returns 解析得到的对象；文件不存在、解析失败或无权限时返回 null
+ */
+declare function loadUI(name: string): any;
+```
