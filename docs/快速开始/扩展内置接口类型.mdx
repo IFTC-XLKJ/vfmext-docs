@@ -155,6 +155,34 @@ declare function readFile(path: string): string | null;
 declare function writeFile(path: string, text: string): boolean;
 
 /* ------------------------------------------------------------------ */
+/* CommonJS 模块（require / exports / module）                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 当前模块的导出对象。其他 JS 文件通过给它的属性赋值或替换 module.exports 导出。
+ * 由模块包装器注入，仅在扩展内的 JS 文件中可用。
+ */
+declare var exports: { [key: string]: any };
+
+/**
+ * 当前模块信息；默认导出为 exports 的同一对象，
+ * 模块内可整体替换（如 `module.exports = function () {}`）。
+ */
+declare var module: {
+    exports: { [key: string]: any };
+    [key: string]: any;
+};
+
+/**
+ * 加载扩展目录内的 JS / JSON 模块（CommonJS 风格），返回目标模块的 exports。
+ *
+ * - 仅允许扩展自身目录范围内的相对路径（支持 `./`、`../` 与省略后缀，自动补 `.js` / `/index.js` / `.json`）；
+ * - 不支持绝对路径、Node 内置模块与 node_modules；找不到时返回 null（并记录警告日志）。
+ * @param request 模块请求，如 "./util"、"../lib/format.js"
+ */
+declare function require(request: string): any;
+
+/* ------------------------------------------------------------------ */
 /* Activity                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -436,4 +464,5 @@ declare function findViewById<T extends VfmView = VfmView>(id: string): T | null
  * @returns 解析得到的对象；文件不存在、解析失败或无权限时返回 null
  */
 declare function loadUI(name: string): any;
+
 ```
