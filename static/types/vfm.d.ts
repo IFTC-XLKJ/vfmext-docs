@@ -26,6 +26,15 @@
  * - 注意：Rhino 默认开启 javaPrimitiveWrap，Java String 返回值在脚本里是包装对象，
  *   直接 === 比较可能为 false；建议用 String(x) 或字符串拼接后再比较。
  *   本文件仍按惯例将 Java String 标注为 string。
+ *
+ * 使用建议（tsconfig）：扩展运行在 Rhino（无 DOM），建议不启用 dom 库，
+ * 否则全局 `Permissions` 会与 lib.dom 中 Web Authentication API 的同名变量类型冲突
+ * （TypeScript 不允许两个同名 var 类型不同）。示例：
+ *   {
+ *     "compilerOptions": { "target": "ES2020", "lib": ["ES2020"], "strict": true },
+ *     "include": ["src", "本文件所在目录"]
+ *   }
+ * 也可在脚本头部用 /// <reference path=".../vfm.d.ts" /> 单独引入。
  */
 
 /* ------------------------------------------------------------------ */
@@ -205,6 +214,18 @@ declare function require(request: string): any;
  * 界面相关操作仍需经由 runOnUiThread 切到主线程。
  */
 declare function getActivity(): androidx.activity.ComponentActivity | null;
+
+/* ------------------------------------------------------------------ */
+/* 宿主 Context（全局变量 context = android.content.Context）           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 宿主应用的 Application Context（由运行时注入的全局变量）。
+ *
+ * Rhino 会同时暴露短属性名（如 context.packageName 等价于 context.getPackageName()），
+ * 未列出的成员可经类上的索引签名访问；类型细节见 android.content.Context。
+ */
+declare var context: android.content.Context;
 
 /* ------------------------------------------------------------------ */
 /* UI 工具                                                             */
