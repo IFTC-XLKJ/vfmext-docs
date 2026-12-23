@@ -84,7 +84,8 @@ type VfmPermission =
     | "READ_FILE"
     | "WRITE_FILE"
     | "UI_READ"
-    | "UI_UPDATE";
+    | "UI_UPDATE"
+    | "ADB_SHELL";
 
 /**
  * 扩展清单（manifest.json 根对象）。
@@ -133,4 +134,5 @@ interface VfmManifest {
         [key: string]: VfmManifestSetting;
     };
 }
+
 ```

@@ -14,6 +14,7 @@ sidebar_position: 3
  * - 日志输出：console.log / info / warn / error（转发到应用「扩展调试」页）
  * - 设置读写：Settings.get / set / reset（对应 manifest.json 中声明的 settings）
  * - UI 工具：runOnUiThread / findViewById / loadUI
+ * - Shizuku：isShizukuConnected / requestShizuku / execShell
  */
 
 /* ------------------------------------------------------------------ */
@@ -464,5 +465,57 @@ declare function findViewById<T extends VfmView = VfmView>(id: string): T | null
  * @returns 解析得到的对象；文件不存在、解析失败或无权限时返回 null
  */
 declare function loadUI(name: string): any;
+
+/* ------------------------------------------------------------------ */
+/* Shizuku（ADB 能力）                                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 判断 Shizuku 当前是否已连接可用（已安装、已授权且特权服务已绑定）。
+ * 无需声明权限；建议先调用本函数确认状态，再决定是否调用 requestShizuku。
+ * @returns 已连接返回 true；未安装/未启动/未授权或特权服务不可用返回 false
+ */
+declare function isShizukuConnected(): boolean;
+
+/**
+ * 请求连接 Shizuku。
+ * - 已连接：立即回调 true；
+ * - 未安装：回调 false（不会弹框）；
+ * - 已安装但未启动/未授权：自动拉起 Shizuku 的启动/授权流程，
+ *   连接成功后回调 true；30 秒内未完成则回调 false。
+ *
+ * 该方法本身不改变权限授予，只负责建立连接。
+ * @param callback 结果回调，形如 function(connected)；可为 null（仅发起请求）
+ */
+declare function requestShizuku(callback: ((connected: boolean) => void) | null): void;
+
+/**
+ * 经 Shizuku 以 ADB（shell/root）身份执行 Shell 命令。
+ *
+ * 前置条件：manifest.json 的 permissions 已声明 "ADB_SHELL"，且 Shizuku 已连接
+ * （未连接时会抛出异常；可先通过 requestShizuku 建立连接）。
+ *
+ * 每次调用前会弹出对话框：「本次允许 / 始终允许 / 拒绝」。
+ * 「始终允许」仅在本次应用进程内有效，重启后需重新弹框确认。
+ * 用户选择「拒绝」或未满足前置条件时，会抛出 JavaScript 可捕获的异常。
+ *
+ * 命令数组的多个元素会按顺序拼接执行（等价于逐行输入 shell）。
+ *
+ * @example
+ * execShell(["ls /sdcard/Android/data"], function (lines) {
+ *     console.log(lines.join("\n"));
+ * }, function (code) {
+ *     console.log("exit=" + code);
+ * });
+ *
+ * @param commands 命令数组，如 ["echo hi", "ls /sdcard"]；也兼容单个命令字符串
+ * @param onLines 输出回调（一次性接收全部输出行，参数为字符串数组），可为 null
+ * @param onDone 结束回调（接收进程退出码），可为 null
+ */
+declare function execShell(
+    commands: string[] | string,
+    onLines?: (lines: string[]) => void,
+    onDone?: (exitCode: number) => void
+): void;
 
 ```
