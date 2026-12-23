@@ -459,10 +459,15 @@ declare function runOnUiThread(callback: () => void): void;
 declare function findViewById<T extends VfmView = VfmView>(id: string): T | null;
 
 /**
- * 加载扩展 ui/ 目录下的界面描述文件并解析为脚本对象。
+ * 加载扩展 ui/ 目录下的界面描述文件，构建并返回真实的 Android View。
  * 需要 UI_READ 权限；未授予时返回 null（并记录警告日志）。
+ *
+ * 节点 `type` 支持：linear（orientation: vertical|horizontal）、frame、scroll、
+ * text、button、edit；通用属性 width/height（"100%"/"match_parent"/"wrap_content"/数值 dp）、
+ * padding、margin、gravity、name/id；容器可用 children 嵌套；
+ * button 的 action 为点击时执行的 JS 代码字符串。
  * @param name 文件名；可带或不带 ".json" 后缀
- * @returns 解析得到的对象；文件不存在、解析失败或无权限时返回 null
+ * @returns 构建得到的 View（如 LinearLayout / TextView / Button）；文件不存在、解析失败或无权限时返回 null
  */
 declare function loadUI(name: string): any;
 
